@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="auth_interceptor.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Synthesis Engine</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        * { box-sizing: border-box; }
+
+        .synthesis-shell {
+            display: flex;
+            width: 100vw;
+            height: 100vh;
+            font-family: 'Instrument Sans', sans-serif;
+            background: var(--bg-base, #F9F8F6);
+        }
+
+        /* ───── LEFT PANEL ───── */
+        .panel-left {
+            width: 320px;
+            min-width: 320px;
+            height: 100%;
+            background: #FFFFFF;
+            border-right: 1px solid rgba(26,25,25,0.06);
+            display: flex;
+            flex-direction: column;
+            padding: 32px 24px;
+            overflow-y: auto;
+        }
+
+        .panel-left h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin: 0 0 4px;
+            color: #1A1919;
+            letter-spacing: -0.03em;
+        }
+
+        .panel-left .subtitle {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #8A8480;
+            margin-bottom: 20px;
+        }
+
+        .create-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .create-row input {
+            flex: 1;
+            padding: 10px 14px;
+            border: 1px solid rgba(26,25,25,0.1);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .create-row input:focus { border-color: #1A1919; }
+
+        .btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-dark { background: #1A1919; color: #fff; }
+        .btn-dark:hover { background: #333; }
+        .btn-danger { background: transparent; color: #DC2626; border: 1px solid #DC2626; font-size: 0.7rem; padding: 6px 10px; }
+        .btn-danger:hover { background: #FEE2E2; }
+
+        .nb-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .nb-card {
+            padding: 16px;
+            border: 1px solid rgba(26,25,25,0.06);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            background: #FAFAF9;
+        }
+        .nb-card:hover { border-color: #1A1919; background: #fff; }
+        .nb-card.active { border-color: #1A1919; background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+
+        .nb-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .nb-card-top h3 { margin: 0; font-size: 1.05rem; font-weight: 600; color: #1A1919; }
+
+        .pill {
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .pill-empty { background: #F1F5F9; color: #64748B; }
+        .pill-ready { background: #D1FAE5; color: #065F46; }
+
+        .nb-card-meta {
+            font-size: 0.78rem;
+            color: #8A8480;
+            margin-top: 6px;
+        }
+
+        /* ───── RIGHT PANEL ───── */
+        .panel-right {
+            flex: 1;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            background: #F8FAFC;
+            position: relative;
+        }
+
+        .right-header {
+            padding: 24px 32px;
+            background: #fff;
+            border-bottom: 1px solid rgba(26,25,25,0.06);
+        }
+        .right-header h2 {
+            margin: 0;
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #1A1919;
+        }
+        .right-header .status-line {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-top: 4px;
+        }
+
+        /* ── EMPTY STATE ── */
+        .empty-state {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #8A8480;
+            font-size: 1rem;
+        }
+
+        /* ── URL SETUP VIEW ── */
+        .setup-view {
+            flex: 1;
+            padding: 28px 32px;
+            overflow-y: auto;
+            display: none;
+            flex-direction: column;
+        }
+        .setup-view.visible { display: flex; }
+
+        .setup-view .section-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #8A8480;
+            margin-bottom: 16px;
+        }
+
+        .url-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .url-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .url-row .num {
+            width: 28px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #8A8480;
+            text-align: right;
+            flex-shrink: 0;
+        }
+        .url-row input {
+            flex: 1;
+            padding: 11px 14px;
+            border: 1px solid rgba(26,25,25,0.08);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.88rem;
+            outline: none;
+            transition: border-color 0.2s;
+            background: #fff;
+        }
+        .url-row input:focus { border-color: #1A1919; }
+        .url-row input.filled { border-color: #059669; background: #F0FDF4; }
+
+        .btn-synthesize {
+            margin-top: 24px;
+            padding: 16px;
+            width: 100%;
+            background: #1A1919;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-synthesize:hover { background: #333; }
+
+        /* ── CHAT VIEW ── */
+        .chat-view {
+            flex: 1;
+            display: none;
+            flex-direction: column;
+        }
+        .chat-view.visible { display: flex; }
+
+        .chat-messages {
+            flex: 1;
+            padding: 24px 32px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            background: #F8FAFC;
+        }
+
+        .msg {
+            max-width: 75%;
+            padding: 14px 18px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            line-height: 1.55;
+            word-wrap: break-word;
+        }
+        .msg.bot {
+            background: #fff;
+            border: 1px solid rgba(26,25,25,0.06);
+            color: #1A1919;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+        .msg.user {
+            background: #1A1919;
+            color: #fff;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        .chat-bar {
+            padding: 16px 32px;
+            background: #fff;
+            border-top: 1px solid rgba(26,25,25,0.06);
+            display: flex;
+            gap: 10px;
+        }
+        .chat-bar input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid rgba(26,25,25,0.1);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            outline: none;
+        }
+        .chat-bar input:focus { border-color: #1A1919; }
+
+        /* ── PROCESSING OVERLAY ── */
+        .processing-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(255,255,255,0.92);
+            backdrop-filter: blur(4px);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+        }
+        .processing-overlay.visible { display: flex; }
+
+        .processing-overlay .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(26,25,25,0.1);
+            border-top-color: #1A1919;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .processing-overlay .label {
+            margin-top: 16px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #1A1919;
+        }
+
+        .processing-overlay .agent-log {
+            margin-top: 20px;
+            width: 80%;
+            max-width: 500px;
+            max-height: 200px;
+            overflow-y: auto;
+            background: #FEF3C7;
+            border: 1px solid #F59E0B;
+            border-left: 4px solid #D97706;
+            border-radius: 8px;
+            padding: 16px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #78350F;
+            line-height: 1.6;
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+</head>
+<body style="margin: 0; padding: 0;">
+
+    <div class="synthesis-shell">
+
+        <!-- LEFT PANEL -->
+        <div class="panel-left">
+            <h1>Notebooks</h1>
+            <div class="subtitle">Video Playlists for Multi-Agent Synthesis</div>
+
+            <div class="create-row">
+                <input type="text" id="inp-name" placeholder="New notebook name...">
+                <button class="btn btn-dark" id="btn-create">Create</button>
+            </div>
+
+            <div class="nb-list" id="nb-list">
+                <!-- JS populates -->
+            </div>
+        </div>
+
+        <!-- RIGHT PANEL -->
+        <div class="panel-right">
+            <div class="right-header">
+                <h2 id="right-title">Select or Create a Notebook</h2>
+                <div class="status-line" id="right-status" style="color: #8A8480;">No notebook selected</div>
+            </div>
+
+            <!-- Empty state -->
+            <div class="empty-state" id="view-empty">
+                Create a notebook and paste YouTube links to begin.
+            </div>
+
+            <!-- URL Setup -->
+            <div class="setup-view" id="view-setup">
+                <div class="section-label">Paste YouTube URLs below — agents will ingest all transcripts</div>
+                <div class="url-grid" id="url-grid">
+                    <!-- 20 rows injected by JS -->
+                </div>
+                <button class="btn-synthesize" id="btn-synthesize">Ingest & Synthesize All Transcripts</button>
+            </div>
+
+            <!-- Chat -->
+            <div class="chat-view" id="view-chat">
+                <div class="chat-messages" id="chat-messages"></div>
+                <div class="chat-bar">
+                    <input type="text" id="chat-input" placeholder="Ask Agent 8 about the synthesized knowledge...">
+                    <button class="btn btn-dark" id="btn-send">Send</button>
+                </div>
+            </div>
+
+            <!-- Processing overlay -->
+            <div class="processing-overlay" id="overlay">
+                <div class="spinner"></div>
+                <div class="label" id="overlay-label">Agents analyzing transcripts...</div>
+                <div class="agent-log" id="agent-log"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="synthesis.js"></script>
+</body>
+</html>

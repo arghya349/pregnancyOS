@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="auth_interceptor.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Vision Vault</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+    <!-- Styles -->
+    <link rel="stylesheet" href="styles.css">
+    <!-- GSAP for Animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+</head>
+<body style="margin: 0; padding: 0;">
+
+    <div class="vision-vault">
+        
+        <!-- Left Section: Ingestion Dropzone -->
+        <div class="vision-left">
+            <div id="vision-dropzone" class="vision-dropzone">
+                <div class="vision-laser" id="vision-laser"></div>
+                <span class="dropzone-label" id="dropzone-label">DRAG & DROP ULTRASOUND IMAGE HERE</span>
+                <input type="file" id="vision-file-input" style="display: none;" accept="image/*">
+            </div>
+
+            <div class="vision-form">
+                <div class="vision-input-group">
+                    <label class="vision-label" for="vision-week">GESTATIONAL WEEK</label>
+                    <input type="text" id="vision-week" class="vision-input" placeholder="e.g., Week 20">
+                </div>
+
+                <div class="vision-input-group">
+                    <label class="vision-label" for="vision-remarks">CLINICAL REMARKS</label>
+                    <textarea id="vision-remarks" class="vision-input" placeholder="Enter raw notes from the sonographer or doctor..."></textarea>
+                </div>
+
+                <button type="button" id="vision-submit-btn" class="vision-submit">PROCESS SCAN</button>
+            </div>
+        </div>
+
+        <!-- Right Section: The Analysis Frame -->
+        <div class="vision-right">
+            <div id="vision-preview-container" class="vision-preview-container">
+                <img id="vision-preview-image" class="vision-preview-image" src="" alt="Ultrasound Preview">
+            </div>
+
+            <div id="vision-analysis-scroll" class="vision-analysis-scroll">
+                <!-- GSAP injected structured HTML will appear here -->
+            </div>
+        </div>
+
+    </div>
+
+    <!-- The Switchboard Logic -->
+    <script src="scan.js"></script>
+</body>
+</html>

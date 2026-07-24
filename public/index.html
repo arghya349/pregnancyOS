@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="auth_interceptor.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pregnancy Second Brain</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css?v=20260714_LIVE">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+</head>
+<body>
+    <main id="app-viewport">
+        <button id="back-btn" class="hidden">← Back to Center</button>
+        
+        <div class="nodes-container">
+            
+            <!-- 0. Interactive Memory -->
+            <div class="intent-node" id="node-memory" onclick="window.location.href='memory.html'" style="cursor: pointer; border-color: var(--primary);">
+                <div class="node-header">
+                    <h2 class="node-title" style="color: var(--primary);">The Interactive Memory</h2>
+                    <span class="node-subtitle">View your entire journey timeline across all features →</span>
+                </div>
+            </div>
+
+            <!-- 1. The Clinical Vault -->
+            <div class="intent-node" id="node-clinical">
+                <div class="node-header">
+                    <h2 class="node-title">The Clinical Vault</h2>
+                    <span class="node-subtitle">Log Doctor's Orders & Medical PDFs</span>
+                </div>
+                <div class="node-content hidden">
+                    <div class="expanded-ui" style="display: flex; flex-direction: column; gap: 24px; height: 100%;">
+                        <div class="clinical-drop-zone" id="clinical-drop-zone">
+                            <h3 class="drop-zone-header">Drop Medical PDFs or Books Here</h3>
+                            <p class="drop-zone-subtext">WE WILL EXTRACT THE FULL BOOK TEXT & ACTIVATE THE INTERACTIVE CHATBOT.</p>
+                        </div>
+                        
+                        <div class="clinical-workspace hidden" id="clinical-workspace" style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; flex: 1; min-height: 400px;">
+                            <!-- Left: Extracted Checklist -->
+                            <div class="clinical-checklist-container" id="clinical-checklist-container" style="background: #FFFFFF; color: #0F172A; border: 1px solid #CBD5E1; padding: 24px; border-radius: 12px; overflow-y: auto; max-height: 65vh; box-shadow: 0 4px 16px rgba(0,0,0,0.04);">
+                                <!-- Processed checklist goes here -->
+                            </div>
+
+                            <!-- Right: Interactive Book Chatbot -->
+                            <div class="book-chatbot-container" id="book-chatbot-container" style="background: #FFFFFF; color: #0F172A; border: 1px solid #CBD5E1; padding: 24px; border-radius: 12px; display: flex; flex-direction: column; height: 65vh; box-shadow: 0 4px 16px rgba(0,0,0,0.04);">
+                                <div class="book-chat-header" style="border-bottom: 1px solid #E2E8F0; padding-bottom: 12px; margin-bottom: 16px;">
+                                    <h3 class="swiss-subtitle" id="book-chat-title" style="font-weight: 600; color: #0F172A; margin: 0 0 4px 0;">📖 Chat With Uploaded Book</h3>
+                                    <span class="swiss-label-micro" style="color: #64748B;">GROUNDED DIRECTLY IN PDF TEXT • WITH LIVE REASONING</span>
+                                </div>
+                                <div class="book-chat-stream" id="book-chat-stream" style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; padding-right: 8px; margin-bottom: 16px;">
+                                    <div class="book-reply-box">
+                                        👋 Hello! I have read and indexed your document. What would you like to know about this book?
+                                    </div>
+                                </div>
+                                <div class="book-chat-input-row" style="display: flex; gap: 12px;">
+                                    <input type="text" id="book-chat-input" class="swiss-input" placeholder="Ask about dietary rules, doctor advice, or book chapters..." style="flex: 1;">
+                                    <button id="book-chat-send" class="swiss-btn-primary" style="padding: 0 24px;">SEND</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. The Journey Calendar -->
+            <div class="intent-node" id="node-calendar" onclick="window.location.href='journey.html'" style="cursor: pointer;">
+                <div class="node-header">
+                    <h2 class="node-title">The Journey Calendar</h2>
+                    <span class="node-subtitle">Upcoming Appointments & AI Doctor Subordinate →</span>
+                </div>
+                <div class="node-content hidden">
+                    <div class="calendar-universe">
+                        <!-- Top Header & Live Progress Status -->
+                        <div class="calendar-header-section">
+                            <div class="swiss-label-micro">GESTATIONAL TIMELINE & QUEST ARCHITECTURE / 40 WEEKS</div>
+                            <h1 class="swiss-title-huge" style="margin: 8px 0 16px;">The Journey Calendar</h1>
+                            
+                            <div class="calendar-progress-bar-container">
+                                <div class="calendar-status-pills">
+                                    <span class="status-pill status-active">INTERACTIVE GESTATIONAL CALENDAR</span>
+                                    <span class="status-pill status-next">SELECT ANY DATE TO SCHEDULE OR REVIEW</span>
+                                    <span class="status-pill status-counter" id="quest-counter-badge">APPOINTMENTS SCHEDULED: 0</span>
+                                </div>
+                                <div class="progress-track">
+                                    <div class="progress-fill" id="calendar-progress-fill" style="width: 0%;"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Controls & Navigation Bar -->
+                        <div class="calendar-controls-bar">
+                            <div class="calendar-tabs">
+                                <button class="calendar-tab tab-active" data-filter="all">ALL APPOINTMENTS <span id="total-count-pill" class="pill-count">0</span></button>
+                                <button class="calendar-tab" data-filter="t1">TRIMESTER 1</button>
+                                <button class="calendar-tab" data-filter="t2">TRIMESTER 2</button>
+                                <button class="calendar-tab" data-filter="t3">TRIMESTER 3</button>
+                            </div>
+                            <button class="swiss-btn-small" id="btn-toggle-add-quest" style="display: flex; align-items: center; gap: 8px;">
+                                <span style="font-size: 1.1rem; line-height: 1;">+</span> ADD APPOINTMENT / QUEST
+                            </button>
+                        </div>
+
+                        <!-- 1. INTERACTIVE REAL MONTHLY CALENDAR GRID -->
+                        <div class="real-calendar-card" style="background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 14px; padding: 24px; margin-bottom: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); color: #0F172A;">
+                            <div class="real-calendar-header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #E2E8F0; padding-bottom: 16px; margin-bottom: 16px;">
+                                <div style="display: flex; align-items: center; gap: 12px;">
+                                    <span style="font-size: 1.5rem;">📅</span>
+                                    <div>
+                                        <h2 id="calendar-month-year-label" class="swiss-subtitle" style="margin: 0; font-size: 1.4rem; font-weight: 700; color: #0F172A; text-transform: uppercase;">AUGUST 2026</h2>
+                                        <span class="swiss-label-micro" style="color: #64748B;">CLICK A DATE TO ADD APPOINTMENT OR ACTIVATE DOCTOR SUBORDINATE</span>
+                                    </div>
+                                </div>
+                                <div style="display: flex; gap: 8px;">
+                                    <button id="btn-prev-month" class="swiss-btn-ghost" style="padding: 6px 14px; font-weight: 600;">← PREV</button>
+                                    <button id="btn-today-month" class="swiss-btn-ghost" style="padding: 6px 14px; font-weight: 600;">TODAY</button>
+                                    <button id="btn-next-month" class="swiss-btn-ghost" style="padding: 6px 14px; font-weight: 600;">NEXT →</button>
+                                </div>
+                            </div>
+                            <div class="real-calendar-weekdays" style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; text-align: center; font-weight: 700; font-size: 0.8rem; color: #64748B; margin-bottom: 12px;">
+                                <div>SUN</div><div>MON</div><div>TUE</div><div>WED</div><div>THU</div><div>FRI</div><div>SAT</div>
+                            </div>
+                            <div id="real-calendar-days" style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px;">
+                                <!-- Dynamically populated by JS -->
+                            </div>
+                        </div>
+
+                        <!-- 2. ADD APPOINTMENT / QUEST INTERACTIVE DRAWER (Hidden by default) -->
+                        <div class="calendar-add-drawer hidden" id="calendar-add-drawer" style="background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 12px; padding: 24px; margin-bottom: 24px; box-shadow: 0 8px 30px rgba(0,0,0,0.08); color: #0F172A;">
+                            <div class="drawer-header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #E2E8F0; padding-bottom: 12px; margin-bottom: 16px;">
+                                <h3 class="swiss-subtitle" style="font-weight: 600; color: #0F172A; margin: 0;">Add Custom Appointment or Personal Quest</h3>
+                                <button class="drawer-close-btn" id="btn-close-drawer" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #64748B;">✕</button>
+                            </div>
+                            <div class="drawer-form-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                                <div class="form-group">
+                                    <label class="swiss-label-micro" style="color: #475569;">APPOINTMENT TITLE / DOCTOR NAME</label>
+                                    <input type="text" id="quest-input-title" class="swiss-input" placeholder="e.g. OB-GYN Checkup with Dr. Sharma" style="background: #F8FAFC; color: #0F172A; border: 1px solid #CBD5E1;">
+                                </div>
+                                <div class="form-group">
+                                    <label class="swiss-label-micro" style="color: #475569;">SELECTED DATE / WEEK</label>
+                                    <input type="text" id="quest-input-week" class="swiss-input" placeholder="e.g. 2026-08-14 (Week 22)" style="background: #F8FAFC; color: #0F172A; border: 1px solid #CBD5E1;">
+                                </div>
+                                <div class="form-group" style="grid-column: 1 / -1;">
+                                    <label class="swiss-label-micro" style="color: #475569;">TRIMESTER</label>
+                                    <select id="quest-input-trimester" class="swiss-input" style="cursor: pointer; background: #F8FAFC; color: #0F172A; border: 1px solid #CBD5E1;">
+                                        <option value="t2">Trimester 2 (Weeks 14-27)</option>
+                                        <option value="t1">Trimester 1 (Weeks 1-13)</option>
+                                        <option value="t3">Trimester 3 (Weeks 28-40)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group" style="grid-column: 1 / -1;">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                                        <label class="swiss-label-micro" style="color: #475569; margin: 0;">QUESTIONS FOR DOCTOR / PREPARATION NOTES & SYMPTOMS</label>
+                                        <div class="formatted-notes-toolbar" style="display: flex; gap: 6px; flex-wrap: wrap;">
+                                            <button type="button" class="swiss-btn-small btn-format-insert" data-format="bullet" style="padding: 3px 8px; font-size: 0.72rem; background: #E2E8F0; color: #0F172A;">• Bullet</button>
+                                            <button type="button" class="swiss-btn-small btn-format-insert" data-format="number" style="padding: 3px 8px; font-size: 0.72rem; background: #E2E8F0; color: #0F172A;">1. Number</button>
+                                            <button type="button" class="swiss-btn-small btn-format-insert" data-format="question" style="padding: 3px 8px; font-size: 0.72rem; background: #FEF3C7; color: #92400E;">❓ Question</button>
+                                            <button type="button" class="swiss-btn-small btn-format-insert" data-format="symptom" style="padding: 3px 8px; font-size: 0.72rem; background: #FEE2E2; color: #991B1B;">⚠️ Symptom</button>
+                                        </div>
+                                    </div>
+                                    <textarea id="quest-input-notes" class="swiss-input" rows="4" placeholder="Type or use the formatting buttons above to record bullet points, numbered questions, and symptoms..." style="background: #F8FAFC; color: #0F172A; border: 1px solid #CBD5E1; font-family: inherit; line-height: 1.5;"></textarea>
+                                </div>
+                                <div class="form-actions" style="grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 12px; margin-top: 8px;">
+                                    <button class="swiss-btn-ghost" id="btn-cancel-add">CANCEL</button>
+                                    <button class="swiss-btn-primary" id="btn-submit-add">ADD / SAVE TO CALENDAR & TIMELINE</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3. APPOINTMENT ACTION MODAL (Summarize, Edit Notes, or Delete when clicking existing appointment date) -->
+                        <div class="appointment-action-modal hidden" id="appointment-action-modal" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(6px); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px;">
+                            <div style="background: #FFFFFF; color: #0F172A; border: 1px solid #CBD5E1; border-radius: 16px; padding: 32px; width: 100%; max-width: 520px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); text-align: center;">
+                                <div style="font-size: 2.5rem; margin-bottom: 12px;">🗓️</div>
+                                <span class="swiss-label-micro" style="color: #64748B;">APPOINTMENT OPTIONS</span>
+                                <h3 id="action-modal-date-title" style="margin: 8px 0 6px; font-size: 1.5rem; font-weight: 700; color: #0F172A;">OB-GYN Checkup</h3>
+                                <p id="action-modal-date-subtitle" style="color: #64748B; font-size: 0.95rem; margin-bottom: 24px;">August 14, 2026 • Trimester 2</p>
+                                
+                                <div style="display: flex; flex-direction: column; gap: 12px;">
+                                    <button id="btn-action-summarize" class="swiss-btn-primary" style="width: 100%; justify-content: center; background: #0F172A; color: #FFFFFF; font-size: 1.05rem; padding: 16px; border-radius: 10px; display: flex; align-items: center; gap: 10px;">
+                                        <span>🩺</span> AI Doctor Subordinate / Summarize & Enhance
+                                    </button>
+                                    <button id="btn-action-edit" class="swiss-btn-ghost" style="width: 100%; justify-content: center; border-color: #3B82F6; color: #2563EB; font-size: 1.05rem; padding: 14px; border-radius: 10px; display: flex; align-items: center; gap: 10px;">
+                                        <span>📝</span> Edit & Format Preparation Notes / Symptoms
+                                    </button>
+                                    <button id="btn-action-delete" class="swiss-btn-ghost" style="width: 100%; justify-content: center; border-color: #EF4444; color: #EF4444; font-size: 1.05rem; padding: 14px; border-radius: 10px; display: flex; align-items: center; gap: 10px;">
+                                        <span>🗑️</span> Delete Appointment from Calendar
+                                    </button>
+                                    <button id="btn-action-close" class="swiss-btn-ghost" style="width: 100%; justify-content: center; margin-top: 8px;">Cancel / Back</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 4. HERMES AI DOCTOR SUBORDINATE MODAL (Live Consultation Brief & Chatbot) -->
+                        <div class="doctor-subordinate-modal hidden" id="doctor-subordinate-modal" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(8px); z-index: 1100; display: flex; align-items: center; justify-content: center; padding: 24px;">
+                            <div style="background: #FFFFFF; color: #0F172A; border: 1px solid #CBD5E1; border-radius: 16px; padding: 32px; width: 100%; max-width: 900px; height: 88vh; display: flex; flex-direction: column; box-shadow: 0 25px 60px rgba(0,0,0,0.4);">
+                                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #E2E8F0; padding-bottom: 16px; margin-bottom: 16px;">
+                                    <div>
+                                        <span class="swiss-label-micro" style="color: #D97706; font-weight: 700;">HERMES AGENTIC MEDICAL SUBORDINATE</span>
+                                        <h2 id="subordinate-modal-title" style="margin: 4px 0 0; font-size: 1.5rem; font-weight: 700; color: #0F172A;">Doctor Subordinate & Consultation Brief</h2>
+                                    </div>
+                                    <button id="btn-close-subordinate" style="background: none; border: none; font-size: 1.8rem; cursor: pointer; color: #64748B;">✕</button>
+                                </div>
+
+                                <div style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; padding-right: 8px;">
+                                    <!-- Patient Preparation Notes Summary Card -->
+                                    <div id="subordinate-prep-summary" style="background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 10px; padding: 16px;">
+                                        <span class="swiss-label-micro" style="color: #475569;">PATIENT PREPARATION NOTES & QUESTIONS FOR DOCTOR</span>
+                                        <p id="subordinate-prep-text" style="margin: 8px 0 0; font-size: 1rem; color: #0F172A; line-height: 1.5; white-space: pre-wrap;"></p>
+                                    </div>
+
+                                    <!-- Live Thinking Stream (Amber High Contrast) -->
+                                    <div id="subordinate-thinking-stream" class="book-thinking-box" style="display: none;"></div>
+
+                                    <!-- Executive Medical Brief Output -->
+                                    <div id="subordinate-summary-box" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 24px; font-size: 1.05rem; line-height: 1.7; color: #0F172A;">
+                                        <!-- Synthesized report injected by Hermes Agent -->
+                                    </div>
+
+                                    <!-- Interactive Doctor/Patient Consultation Chatbot Section -->
+                                    <div style="border-top: 1px solid #E2E8F0; padding-top: 20px; margin-top: 10px;">
+                                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                                            <h4 class="swiss-subtitle" style="margin: 0; font-weight: 600; color: #0F172A;">💬 Doctor & Patient Consultation Chat</h4>
+                                            <span class="swiss-label-micro" style="color: #64748B;">ASK FOLLOW-UPS TO ENSURE NOTHING IS MISSED</span>
+                                        </div>
+                                        <div id="subordinate-chat-stream" style="display: flex; flex-direction: column; gap: 12px; max-height: 220px; overflow-y: auto; margin-bottom: 16px; padding: 8px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px;">
+                                            <div class="book-reply-box">
+                                                👋 Hello! I am your Hermes AI Doctor Subordinate. I have analyzed the patient's symptoms and questions above. Doctor or Patient, what would you like to verify or discuss before concluding this appointment?
+                                            </div>
+                                        </div>
+                                        <div style="display: flex; gap: 12px;">
+                                            <input type="text" id="subordinate-chat-input" class="swiss-input" placeholder="Type a question for the medical subordinate agent..." style="flex: 1; background: #FFFFFF; color: #0F172A; border: 1px solid #CBD5E1;">
+                                            <button id="subordinate-chat-send" class="swiss-btn-primary" style="padding: 0 24px;">SEND</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 5. Gestational Timeline & Quests Grid (Clean start with only user appointments) -->
+                        <div class="calendar-timeline-grid" id="calendar-timeline-grid">
+                            <!-- Dynamic custom appointments only -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- 4. The Synthesis Engine -->
+            <div class="intent-node" id="node-synthesis" onclick="window.location.href='synthesis.html'" style="cursor: pointer;">
+                <div class="node-header">
+                    <h2 class="node-title">The Synthesis Engine</h2>
+                    <span class="node-subtitle">Multi-Agent Notebook Synthesis →</span>
+                </div>
+            </div>
+
+            <!-- 5. The Whisper Capsule -->
+            <div class="intent-node whisper-mode" id="node-whisper">
+                <div class="node-header">
+                    <h2 class="node-title">The Whisper Capsule</h2>
+                    <span class="node-subtitle">Epiphanies & Late-Night Thoughts</span>
+                </div>
+                <div class="node-content hidden">
+                    <div class="whisper-chat-layout initial-center">
+                        <div class="whisper-stream hidden" id="whisper-stream">
+                            <!-- Chat messages will appear here -->
+                        </div>
+                        <div class="whisper-input-wrapper">
+                            <div class="whisper-input-glass">
+                                <textarea class="massive-textarea" id="whisper-input" placeholder="Start writing..." rows="1"></textarea>
+                                <button id="whisper-send-btn" class="glass-send-btn" title="Send message">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <line x1="22" y1="2" x2="11" y2="13"></line>
+                                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6. The Vision Vault (Ultrasound Scanner) -->
+            <div class="intent-node" id="node-scan" onclick="window.location.href='scan.html'" style="cursor: pointer; grid-column: span 1;">
+                <div class="node-header">
+                    <h2 class="node-title">The Vision Vault</h2>
+                    <span class="node-subtitle">Ultrasound Cloud Analysis →</span>
+                </div>
+                <div class="node-content hidden">
+                    <div class="expanded-ui">
+                        <p class="section-label">Launch the Vision Scanner</p>
+                    </div>
+                </div>
+            </div>
+
+
+        </div>
+    </main>
+
+    <script src="app.js?v=20260724_NEW_2"></script>
+</body>
+</html>

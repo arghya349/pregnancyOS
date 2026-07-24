@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="auth_interceptor.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 02 — The Gestational Journey Calendar</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --ink: #111111;
+            --white: #FFFFFF;
+            --ghost: #F5F5F5;
+            --mist: #E8E8E8;
+            --slate: #888888;
+            --dim: #AAAAAA;
+            --crimson: #8B0000;
+            --terminal-bg: #0A0A0A;
+            --terminal-green: #00FF88;
+        }
+
+        html, body {
+            background: var(--white);
+            color: var(--ink);
+            font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
+        }
+
+        /* ===== MICRO LABEL ===== */
+        .micro {
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--slate);
+            display: block;
+        }
+
+        /* ===== VIEWPORT ===== */
+        .viewport {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 40px 48px;
+        }
+
+        @media (max-width: 768px) {
+            .viewport { padding: 24px; }
+        }
+
+        /* ===== TOP BAR ===== */
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            padding-bottom: 28px;
+            margin-bottom: 40px;
+            border-bottom: 1px solid var(--ink);
+        }
+
+        .topbar h1 {
+            font-size: 2.8rem;
+            font-weight: 200;
+            letter-spacing: -0.03em;
+            line-height: 1;
+            margin-top: 8px;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            background: #00CC66;
+            border-radius: 50%;
+        }
+
+        .btn-back {
+            font-family: inherit;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            text-decoration: none;
+            color: var(--ink);
+            padding: 10px 20px;
+            border: 1px solid var(--ink);
+            background: transparent;
+            cursor: pointer;
+            transition: background 0.25s ease, color 0.25s ease;
+        }
+
+        .btn-back:hover {
+            background: var(--ink);
+            color: var(--white);
+        }
+
+        /* ===== TWO-COLUMN GRID ===== */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 2.2fr 1fr;
+            gap: 48px;
+            align-items: start;
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard { grid-template-columns: 1fr; }
+        }
+
+        /* ===== LEFT: CALENDAR ===== */
+        .cal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 32px;
+        }
+
+        .cal-month {
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            text-transform: uppercase;
+            margin-top: 6px;
+        }
+
+        .cal-nav {
+            display: flex;
+            gap: 4px;
+        }
+
+        .cal-nav button {
+            font-family: inherit;
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--ink);
+            background: transparent;
+            border: 1px solid var(--mist);
+            padding: 6px 14px;
+            cursor: pointer;
+            transition: border-color 0.2s ease;
+        }
+
+        .cal-nav button:hover {
+            border-color: var(--ink);
+        }
+
+        /* Weekday row */
+        .weekday-row {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            border-bottom: 1px solid var(--mist);
+            padding-bottom: 10px;
+            margin-bottom: 4px;
+        }
+
+        .weekday-row span {
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--dim);
+        }
+
+        /* Day Grid */
+        .day-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+        }
+
+        .day-cell {
+            position: relative;
+            min-height: 110px;
+            padding: 12px;
+            border-right: 1px solid rgba(0,0,0,0.04);
+            border-bottom: 1px solid rgba(0,0,0,0.04);
+            cursor: pointer;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .day-cell:nth-child(7n) {
+            border-right: none;
+        }
+
+        /* Animated hover background layer */
+        .day-cell .cell-bg {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--ghost);
+            transform: scaleY(0);
+            transform-origin: bottom;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .day-cell > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .day-cell.empty-cell {
+            cursor: default;
+            opacity: 0.3;
+        }
+
+        .day-num {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--ink);
+            line-height: 1;
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            transform-origin: left top;
+        }
+
+        .day-cell.is-today .day-num {
+            background: var(--ink);
+            color: var(--white);
+            display: inline-block;
+            padding: 3px 7px;
+        }
+
+        .day-micro {
+            font-size: 0.6rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--dim);
+            margin-top: auto;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .day-cell:hover .day-micro {
+            opacity: 1;
+        }
+
+        .day-badge {
+            margin-top: 8px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--white);
+            background: var(--ink);
+            padding: 5px 8px;
+            line-height: 1.2;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* ===== RIGHT: TIMELINE ===== */
+        .timeline-col {
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .timeline-header {
+            border-bottom: 1px solid var(--mist);
+            padding-bottom: 16px;
+            margin-bottom: 24px;
+        }
+
+        .timeline-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: -0.02em;
+            margin-top: 6px;
+        }
+
+        .timeline-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .timeline-card {
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: padding-left 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .timeline-card:hover {
+            padding-left: 12px;
+        }
+
+        .timeline-card-meta {
+            font-size: 0.65rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--dim);
+            margin-bottom: 6px;
+        }
+
+        .timeline-card-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--ink);
+            margin-bottom: 4px;
+        }
+
+        .timeline-card-notes {
+            font-size: 0.82rem;
+            color: var(--slate);
+            line-height: 1.45;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        .timeline-empty {
+            padding: 60px 0;
+            text-align: center;
+        }
+
+        .timeline-empty p {
+            font-size: 0.88rem;
+            color: var(--slate);
+            margin-top: 10px;
+            line-height: 1.5;
+        }
+
+        /* ===== MODAL SYSTEM ===== */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .overlay.is-active {
+            pointer-events: auto;
+        }
+
+        .overlay-backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(0px);
+            -webkit-backdrop-filter: blur(0px);
+        }
+
+        .overlay-box {
+            position: relative;
+            z-index: 1;
+            background: var(--white);
+            border: 1px solid var(--ink);
+            max-height: 92vh;
+            overflow-y: auto;
+        }
+
+        /* ===== STAGE 1: SCHEDULE MODAL ===== */
+        .schedule-box {
+            width: 560px;
+            max-width: 90vw;
+            padding: 40px;
+        }
+
+        .schedule-box h2 {
+            font-size: 1.6rem;
+            font-weight: 200;
+            letter-spacing: -0.02em;
+            margin-bottom: 32px;
+        }
+
+        .field {
+            margin-bottom: 28px;
+        }
+
+        .field-label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--slate);
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .field-input-wrap {
+            position: relative;
+        }
+
+        .field-input {
+            width: 100%;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 400;
+            color: var(--ink);
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid var(--mist);
+            padding: 8px 0;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .field-input:focus {
+            border-color: var(--ink);
+        }
+
+        .field-input::placeholder {
+            color: var(--dim);
+            font-weight: 300;
+        }
+
+        /* Animated underline */
+        .field-underline {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 2px;
+            width: 100%;
+            background: var(--ink);
+            transform: scaleX(0);
+            transform-origin: left;
+        }
+
+        .field-textarea {
+            width: 100%;
+            font-family: inherit;
+            font-size: 0.92rem;
+            font-weight: 400;
+            color: var(--ink);
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid var(--mist);
+            padding: 12px 0;
+            outline: none;
+            resize: vertical;
+            line-height: 1.6;
+            min-height: 120px;
+        }
+
+        .field-textarea:focus {
+            border-color: var(--ink);
+        }
+
+        .field-textarea::placeholder {
+            color: var(--dim);
+            font-weight: 300;
+        }
+
+        /* Minimalist formatting toolbar */
+        .fmt-toolbar {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 12px;
+        }
+
+        .fmt-btn {
+            font-family: inherit;
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--dim);
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 4px 0;
+            transition: color 0.2s ease;
+        }
+
+        .fmt-btn:hover {
+            color: var(--ink);
+        }
+
+        /* Footer actions */
+        .schedule-footer {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 32px;
+            margin-top: 36px;
+        }
+
+        /* Cancel — pure typography link with animated underline */
+        .btn-cancel {
+            font-family: inherit;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--slate);
+            background: none;
+            border: none;
+            cursor: pointer;
+            position: relative;
+            padding: 4px 0;
+        }
+
+        .btn-cancel::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: var(--slate);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .btn-cancel:hover::after {
+            transform: scaleX(1);
+        }
+
+        .btn-cancel:hover {
+            color: var(--ink);
+        }
+
+        /* Save — solid primary */
+        .btn-primary {
+            font-family: inherit;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--white);
+            background: var(--ink);
+            border: none;
+            padding: 14px 32px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: background 0.25s ease;
+        }
+
+        .btn-primary:hover {
+            background: #222;
+        }
+
+        /* ===== SCHEDULE TABS ===== */
+        .sched-tabs {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+            border-bottom: 1px solid var(--mist);
+        }
+
+        .sched-tab {
+            font-family: inherit;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--dim);
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 12px 0;
+            position: relative;
+        }
+
+        .sched-tab.active {
+            color: var(--ink);
+        }
+
+        .sched-tab::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--ink);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .sched-tab.active::after {
+            transform: scaleX(1);
+        }
+
+        /* ===== STAGE 2: BINARY ACTION MODAL ===== */
+        .binary-box {
+            width: 480px;
+            max-width: 90vw;
+            padding: 48px;
+        }
+
+        .binary-box h2 {
+            font-size: 2.4rem;
+            font-weight: 200;
+            letter-spacing: -0.03em;
+            line-height: 1.15;
+            margin-bottom: 4px;
+        }
+
+        .binary-date {
+            display: block;
+            margin-bottom: 40px;
+        }
+
+        /* Launch button */
+        .btn-launch {
+            display: block;
+            width: 100%;
+            font-family: inherit;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            text-align: center;
+            color: var(--white);
+            background: var(--ink);
+            border: none;
+            padding: 18px;
+            cursor: pointer;
+            margin-bottom: 12px;
+            position: relative;
+            overflow: hidden;
+            transition: background 0.25s ease;
+        }
+
+        .btn-launch:hover {
+            background: #1a1a1a;
+        }
+
+        /* Delete button — elegant: grey text, fills crimson on hover */
+        .btn-delete {
+            display: block;
+            width: 100%;
+            font-family: inherit;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            text-align: center;
+            color: var(--dim);
+            background: transparent;
+            border: 1px solid var(--mist);
+            padding: 16px;
+            cursor: pointer;
+            margin-bottom: 12px;
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .btn-delete:hover {
+            background: var(--crimson);
+            border-color: var(--crimson);
+            color: var(--white);
+        }
+
+        .btn-dismiss {
+            display: block;
+            width: 100%;
+            font-family: inherit;
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            text-align: center;
+            color: var(--dim);
+            background: none;
+            border: none;
+            padding: 12px;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: color 0.2s ease;
+        }
+
+        .btn-dismiss:hover {
+            color: var(--ink);
+        }
+
+        /* ===== STAGE 3: SUBORDINATE TERMINAL ===== */
+        .terminal-box {
+            width: 940px;
+            max-width: 94vw;
+            height: 88vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .terminal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px 32px;
+            border-bottom: 1px solid var(--ink);
+        }
+
+        .terminal-header h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: -0.01em;
+            margin-top: 6px;
+        }
+
+        .btn-close-terminal {
+            font-family: inherit;
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--slate);
+            background: none;
+            border: 1px solid var(--mist);
+            padding: 8px 16px;
+            cursor: pointer;
+            transition: border-color 0.2s ease, color 0.2s ease;
+        }
+
+        .btn-close-terminal:hover {
+            border-color: var(--ink);
+            color: var(--ink);
+        }
+
+        /* ===== PREMIUM DOCUMENT SECTIONS ===== */
+        .doc-section {
+            margin-bottom: 40px;
+        }
+
+        .doc-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .doc-section-label {
+            font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+            font-size: 0.62rem;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--dim);
+            display: block;
+            margin-bottom: 12px;
+        }
+
+        .doc-divider {
+            width: 100%;
+            height: 1px;
+            background: var(--ink);
+            margin-bottom: 24px;
+        }
+
+        .doc-reasoning .doc-paragraph {
+            font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+            font-size: 0.88rem;
+            font-weight: 300;
+            line-height: 1.75;
+            color: var(--slate);
+            margin-bottom: 16px;
+            letter-spacing: 0.005em;
+        }
+
+        .doc-reasoning .doc-paragraph:last-child {
+            margin-bottom: 0;
+        }
+
+        .doc-brief h2 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+            margin-top: 28px;
+            margin-bottom: 10px;
+            color: var(--ink);
+        }
+
+        .doc-brief h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+            margin-top: 24px;
+            margin-bottom: 8px;
+            color: var(--ink);
+        }
+
+        .doc-brief p {
+            font-size: 0.92rem;
+            font-weight: 400;
+            line-height: 1.7;
+            color: var(--ink);
+            margin-bottom: 12px;
+        }
+
+        .doc-brief ol, .doc-brief ul {
+            padding-left: 20px;
+            margin-top: 8px;
+            margin-bottom: 16px;
+        }
+
+        .doc-brief li {
+            font-size: 0.92rem;
+            line-height: 1.7;
+            margin-bottom: 8px;
+            color: var(--ink);
+        }
+
+        .doc-brief strong {
+            font-weight: 700;
+        }
+
+        .doc-brief em {
+            font-style: italic;
+            color: var(--slate);
+        }
+
+
+
+        .terminal-split {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+            border-top: 1px solid var(--mist);
+        }
+
+        .terminal-document {
+            flex: 1.2;
+            padding: 36px 32px;
+            overflow-y: auto;
+            border-right: 1px solid var(--ink);
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: var(--ink);
+        }
+
+        .terminal-document h2, .terminal-document h3 {
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: -0.01em;
+            margin-top: 28px;
+            margin-bottom: 8px;
+        }
+
+        .terminal-document h2 { font-size: 1.3rem; }
+        .terminal-document h3 { font-size: 1.1rem; }
+
+        .terminal-document ul, .terminal-document ol {
+            padding-left: 20px;
+            line-height: 1.7;
+        }
+
+        .terminal-document li {
+            margin-bottom: 6px;
+        }
+
+        .terminal-chat-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--ghost);
+        }
+
+        .chat-history {
+            flex: 1;
+            overflow-y: auto;
+            padding: 32px;
+        }
+
+        .chat-bar {
+            display: flex;
+            border-top: 1px solid var(--ink);
+            padding: 16px 32px;
+            gap: 12px;
+        }
+
+        .chat-input {
+            flex: 1;
+            font-family: inherit;
+            font-size: 0.88rem;
+            color: var(--ink);
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid var(--mist);
+            padding: 8px 0;
+            outline: none;
+        }
+
+        .chat-input:focus {
+            border-color: var(--ink);
+        }
+
+        .chat-input::placeholder {
+            color: var(--dim);
+            font-weight: 300;
+        }
+
+        .btn-chat-send {
+            font-family: inherit;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--white);
+            background: var(--ink);
+            border: none;
+            padding: 10px 24px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.2s ease;
+        }
+
+        .btn-chat-send:hover {
+            background: #222;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="viewport" id="main-viewport">
+
+        <!-- ===== TOP BAR ===== -->
+        <header class="topbar">
+            <div>
+                <span class="micro">Pregnancy Second Brain  /  Module 02</span>
+                <h1>The Gestational Journey Calendar</h1>
+            </div>
+            <div class="topbar-right">
+                <div class="status-indicator">
+                    <span class="status-dot"></span>
+                    <span class="micro" style="margin: 0;">Clinical Subordinate Online</span>
+                </div>
+                <a href="index.html" class="btn-back">Back to Vault</a>
+            </div>
+        </header>
+
+        <!-- ===== DASHBOARD ===== -->
+        <div class="dashboard" id="dashboard-grid">
+
+            <!-- Left: Calendar -->
+            <section>
+                <div class="cal-header">
+                    <div>
+                        <span class="micro">Interactive Gestational Scheduler</span>
+                        <h2 id="month-year-title" class="cal-month">August 2026</h2>
+                    </div>
+                    <div class="cal-nav">
+                        <button id="btn-prev">Prev</button>
+                        <button id="btn-today">Today</button>
+                        <button id="btn-next">Next</button>
+                    </div>
+                </div>
+
+                <div class="weekday-row">
+                    <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+                </div>
+
+                <div id="day-grid" class="day-grid"></div>
+            </section>
+
+            <!-- Right: Timeline -->
+            <section class="timeline-col">
+                <div class="timeline-header">
+                    <span class="micro">Chronological Log</span>
+                    <h3 class="timeline-title">Upcoming Consultations</h3>
+                </div>
+                <div id="timeline-list" class="timeline-list"></div>
+            </section>
+        </div>
+    </div>
+
+    <!-- ===== STAGE 1: SCHEDULE OVERLAY ===== -->
+    <div class="overlay" id="schedule-overlay">
+        <div class="overlay-backdrop" id="schedule-backdrop"></div>
+        <div class="overlay-box schedule-box" id="schedule-box">
+            <h2>Log Activity</h2>
+
+            <div class="sched-tabs">
+                <button type="button" class="sched-tab active" id="tab-appointment">Schedule Checkup</button>
+                <button type="button" class="sched-tab" id="tab-biometrics">Log Biometrics</button>
+            </div>
+
+            <!-- APPOINTMENT FORM -->
+            <div id="form-appointment">
+                <div class="field">
+                    <label class="field-label">Checkup Name</label>
+                    <div class="field-input-wrap">
+                        <input type="text" id="input-title" class="field-input" placeholder="OB-GYN Consultation, Anatomy Scan, Glucose Test">
+                        <div class="field-underline" data-underline></div>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label class="field-label">Scheduled Date</label>
+                    <div class="field-input-wrap">
+                        <input type="text" id="input-date" class="field-input" readonly style="font-weight: 600;">
+                        <div class="field-underline" data-underline></div>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label class="field-label">Preparation Notes and Symptoms</label>
+                    <div class="fmt-toolbar">
+                        <button type="button" class="fmt-btn" data-fmt="bullet">Bullet</button>
+                        <button type="button" class="fmt-btn" data-fmt="number">Number</button>
+                        <button type="button" class="fmt-btn" data-fmt="insight">Insight</button>
+                        <button type="button" class="fmt-btn" data-fmt="symptom">Symptom</button>
+                    </div>
+                    <div class="field-input-wrap">
+                        <textarea id="input-notes" class="field-textarea" rows="5" placeholder="Enter your preparation notes, symptoms, and questions for your physician"></textarea>
+                        <div class="field-underline" data-underline></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BIOMETRICS FORM -->
+            <div id="form-biometrics" style="display: none;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+                    <div class="field">
+                        <label class="field-label">Weight (lbs/kg)</label>
+                        <div class="field-input-wrap">
+                            <input type="text" id="input-weight" class="field-input" placeholder="e.g. 145 lbs">
+                            <div class="field-underline" data-underline></div>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label class="field-label">Fetal Heart Rate</label>
+                        <div class="field-input-wrap">
+                            <input type="text" id="input-fhr" class="field-input" placeholder="e.g. 140 bpm">
+                            <div class="field-underline" data-underline></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="field">
+                    <label class="field-label">Blood Pressure (mmHg)</label>
+                    <div class="field-input-wrap">
+                        <input type="text" id="input-bp" class="field-input" placeholder="e.g. 120/80">
+                        <div class="field-underline" data-underline></div>
+                    </div>
+                </div>
+                <div class="field">
+                    <label class="field-label">Biometric Notes & Symptoms</label>
+                    <div class="field-input-wrap">
+                        <textarea id="input-bio-notes" class="field-textarea" rows="3" placeholder="Feeling dizzy, slightly swollen ankles, etc."></textarea>
+                        <div class="field-underline" data-underline></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="schedule-footer">
+                <button type="button" id="btn-sched-cancel" class="btn-cancel">Cancel</button>
+                <button type="button" id="btn-sched-save" class="btn-primary">Save to Calendar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== STAGE 2: BINARY ACTION OVERLAY ===== -->
+    <div class="overlay" id="binary-overlay">
+        <div class="overlay-backdrop" id="binary-backdrop"></div>
+        <div class="overlay-box binary-box" id="binary-box">
+            <span class="micro">Scheduled Consultation</span>
+            <h2 id="binary-title">Appointment Title</h2>
+            <span class="micro binary-date" id="binary-date">2026-08-14</span>
+
+            <button type="button" id="btn-launch" class="btn-launch">Launch AI Subordinate</button>
+            <button type="button" id="btn-delete" class="btn-delete">Delete Appointment</button>
+            <button type="button" id="btn-binary-dismiss" class="btn-dismiss">Dismiss</button>
+        </div>
+    </div>
+
+    <!-- ===== STAGE 3: SUBORDINATE TERMINAL OVERLAY ===== -->
+    <div class="overlay" id="terminal-overlay">
+        <div class="overlay-backdrop" id="terminal-backdrop"></div>
+        <div class="overlay-box terminal-box" id="terminal-box">
+
+            <div class="terminal-header">
+                <div>
+                    <span class="micro">Hermes Agentic Workflow  /  Local Gemma 4:12B</span>
+                    <h3 id="terminal-title">Medical Subordinate Terminal</h3>
+                </div>
+                <button id="btn-close-terminal" class="btn-close-terminal">Close Terminal</button>
+            </div>
+
+
+
+            <div class="terminal-split">
+                <!-- Top/Left: Document Summary -->
+                <div class="terminal-document" id="document-content">
+                    <div style="text-align: center; color: var(--slate); padding: 80px 20px;">
+                        <span class="micro" style="margin-bottom: 8px;">Clinical Engine Active</span>
+                        <p style="margin-top: 12px; font-size: 0.9rem;">Synthesizing physician brief and advocacy checklist...</p>
+                    </div>
+                </div>
+
+                <!-- Bottom/Right: Chat Interface -->
+                <div class="terminal-chat-wrapper">
+                    <div class="chat-history" id="chat-history">
+                        <div class="chat-empty-state" style="text-align: center; color: var(--slate); padding: 40px 20px;">
+                            <span class="micro">Chatbot Offline</span>
+                            <p style="margin-top: 8px; font-size: 0.85rem;">Waiting for documentation generation...</p>
+                        </div>
+                    </div>
+                    
+                    <div class="chat-bar">
+                        <input type="text" id="chat-input" class="chat-input" placeholder="Ask a follow-up question during your consultation">
+                        <button type="button" id="btn-chat-send" class="btn-chat-send">Send</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="journey.js?v=20260724_BIOMETRICS"></script>
+</body>
+</html>

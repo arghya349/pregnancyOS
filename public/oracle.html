@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="auth_interceptor.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Product Oracle</title>
+    <!-- Strict International Typographic Style (Swiss Architecture) -->
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@300;400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <style>
+        :root {
+            --base-bg: #F9F8F6;
+            --foreground: #1A1919;
+            --accent-border: #E2E0DC;
+            --alert-red: #8B0000;
+        }
+
+        * {
+            box-sizing: border-box;
+            border-radius: 0px !important; 
+        }
+
+        body {
+            background-color: var(--base-bg);
+            color: var(--foreground);
+            font-family: 'Helvetica Neue', 'Inter', 'Instrument Sans', sans-serif;
+            margin: 0;
+            padding: 40px;
+            overflow-x: hidden;
+        }
+
+        .swiss-header-main {
+            font-size: 2.2rem;
+            font-weight: 300;
+            letter-spacing: -0.04em;
+            text-transform: uppercase;
+            margin: 0 0 10px 0;
+        }
+
+        .swiss-meta-label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--foreground);
+            opacity: 0.7;
+            display: block;
+            margin-bottom: 24px;
+        }
+
+        .swiss-body {
+            font-size: 0.95rem;
+            font-weight: 400;
+            line-height: 1.6;
+        }
+
+        .module-container {
+            border: 1px solid var(--accent-border);
+            padding: 32px;
+            position: relative;
+            background: transparent;
+            opacity: 0;
+            transform: translateY(15px);
+            filter: blur(6px);
+            max-width: 1000px;
+            margin: 40px auto 0;
+        }
+
+        .swiss-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid var(--accent-border);
+            color: var(--foreground);
+            font-size: 0.95rem;
+            padding: 12px 0;
+            margin-bottom: 24px;
+            outline: none;
+        }
+        .swiss-input:focus {
+            border-bottom-color: var(--foreground);
+        }
+
+        .swiss-btn {
+            background: transparent;
+            color: var(--foreground);
+            border: 1px solid var(--foreground);
+            padding: 14px 24px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background 0.3s, color 0.3s;
+        }
+        .swiss-btn:hover {
+            background: var(--foreground);
+            color: var(--base-bg);
+        }
+
+        .scanner-dropzone {
+            border: 1px dashed var(--accent-border);
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .scanner-dropzone:hover {
+            background: rgba(0,0,0,0.02);
+        }
+
+        .nav-back {
+            display: inline-block;
+            margin-bottom: 20px;
+            text-decoration: none;
+            color: var(--foreground);
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+
+    <a href="index.html" class="nav-back">← RETURN TO SYSTEM HUB</a>
+
+    <div class="module-container" id="mod-oracle">
+        <h2 class="swiss-header-main">THE PRODUCT ORACLE</h2>
+        <span class="swiss-meta-label">INGREDIENT & SAFETY INTERROGATOR (TEXT: GEMMA / IMAGE: GEMINI)</span>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px;">
+            <div>
+                <span class="swiss-meta-label">INPUT // URL OR COMPOSITION SPEC</span>
+                <input type="text" id="oracle-url" class="swiss-input" placeholder="PASTE TARGET PRODUCT URL">
+                <div class="scanner-dropzone" id="oracle-dropzone" style="margin-bottom: 24px;">
+                    <span class="swiss-meta-label" style="margin:0;">INGEST FILE STREAM</span>
+                    <input type="file" id="oracle-file" style="display:none;" accept="image/*">
+                </div>
+                <button class="swiss-btn" id="btn-oracle-execute" style="width: 100%;">EXECUTE INTERROGATION</button>
+            </div>
+            <div style="border-left: 1px solid var(--accent-border); padding-left: 32px;">
+                <span class="swiss-meta-label">TOX-SCREEN SECURITY AUDIT</span>
+                <div id="oracle-status" style="font-size: 1.2rem; font-weight: 700; margin-bottom: 16px; letter-spacing: 0.05em;">AWAITING STREAM</div>
+                <ul id="oracle-hazards" class="swiss-body" style="padding-left: 16px; margin: 0;"></ul>
+            </div>
+        </div>
+    </div>
+
+    <script src="oracle.js"></script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="auth_interceptor.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biometric Drift Engine</title>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@300;400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <style>
+        :root {
+            --base-bg: #F9F8F6;
+            --foreground: #1A1919;
+            --accent-border: #E2E0DC;
+            --alert-red: #8B0000;
+        }
+
+        * {
+            box-sizing: border-box;
+            border-radius: 0px !important; 
+        }
+
+        body {
+            background-color: var(--base-bg);
+            color: var(--foreground);
+            font-family: 'Helvetica Neue', 'Inter', 'Instrument Sans', sans-serif;
+            margin: 0;
+            padding: 40px;
+            overflow-x: hidden;
+        }
+
+        .swiss-header-main {
+            font-size: 2.2rem;
+            font-weight: 300;
+            letter-spacing: -0.04em;
+            text-transform: uppercase;
+            margin: 0 0 10px 0;
+        }
+
+        .swiss-meta-label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--foreground);
+            opacity: 0.7;
+            display: block;
+            margin-bottom: 24px;
+        }
+
+        .module-container {
+            border: 1px solid var(--accent-border);
+            padding: 32px;
+            position: relative;
+            background: transparent;
+            opacity: 0;
+            transform: translateY(15px);
+            filter: blur(6px);
+            max-width: 1000px;
+            margin: 40px auto 0;
+        }
+
+        .swiss-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid var(--accent-border);
+            color: var(--foreground);
+            font-size: 0.95rem;
+            padding: 12px 0;
+            margin-bottom: 24px;
+            outline: none;
+        }
+        .swiss-input:focus {
+            border-bottom-color: var(--foreground);
+        }
+
+        .swiss-btn {
+            background: transparent;
+            color: var(--foreground);
+            border: 1px solid var(--foreground);
+            padding: 14px 24px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background 0.3s, color 0.3s;
+        }
+        .swiss-btn:hover {
+            background: var(--foreground);
+            color: var(--base-bg);
+        }
+
+        .anomaly-alert {
+            display: none;
+            border: 1px solid var(--alert-red);
+            color: var(--alert-red);
+            padding: 20px;
+            margin-top: 24px;
+            font-weight: 700;
+            line-height: 1.5;
+            background: rgba(139,0,0,0.05);
+        }
+        
+        .nav-back {
+            display: inline-block;
+            margin-bottom: 20px;
+            text-decoration: none;
+            color: var(--foreground);
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+
+    <a href="index.html" class="nav-back">← RETURN TO SYSTEM HUB</a>
+
+    <div class="module-container" id="mod-biometric">
+        <h2 class="swiss-header-main">BIOMETRIC DRIFT ENGINE</h2>
+        <span class="swiss-meta-label">VECTOR ARRAYS & 7-DAY DELTA ALTERATIONS (TEXT: GEMMA)</span>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
+            <div>
+                <span class="swiss-meta-label">SYSTOLIC (mmHg)</span>
+                <input type="number" id="bio-sys" class="swiss-input" placeholder="e.g. 120" style="margin: 0;">
+            </div>
+            <div>
+                <span class="swiss-meta-label">DIASTOLIC (mmHg)</span>
+                <input type="number" id="bio-dia" class="swiss-input" placeholder="e.g. 80" style="margin: 0;">
+            </div>
+            <div>
+                <span class="swiss-meta-label">MATERNAL WEIGHT (LBS)</span>
+                <input type="number" step="0.1" id="bio-weight" class="swiss-input" placeholder="e.g. 145.5" style="margin: 0;">
+            </div>
+            <div>
+                <span class="swiss-meta-label">BLOOD GLUCOSE</span>
+                <input type="number" step="0.1" id="bio-sugar" class="swiss-input" placeholder="e.g. 95" style="margin: 0;">
+            </div>
+        </div>
+        <button class="swiss-btn" id="btn-bio-commit" style="width: 100%;">COMMIT TO LEDGER FILESYSTEM</button>
+
+        <div id="bio-alert" class="anomaly-alert"></div>
+    </div>
+
+    <script src="biometrics.js"></script>
+</body>
+</html>

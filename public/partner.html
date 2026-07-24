@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="auth_interceptor.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Partner Sync</title>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@300;400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <style>
+        :root {
+            /* Low-lux midnight mode globally applied to Partner Sync */
+            --base-bg: #111111;
+            --foreground: #EAEAEA;
+            --accent-border: #2C2C2C;
+            --alert-red: #ff4d4d;
+        }
+
+        * {
+            box-sizing: border-box;
+            border-radius: 0px !important; 
+        }
+
+        body {
+            background-color: var(--base-bg);
+            color: var(--foreground);
+            font-family: 'Helvetica Neue', 'Inter', 'Instrument Sans', sans-serif;
+            margin: 0;
+            padding: 40px;
+            overflow-x: hidden;
+        }
+
+        .swiss-header-main {
+            font-size: 2.2rem;
+            font-weight: 300;
+            letter-spacing: -0.04em;
+            text-transform: uppercase;
+            margin: 0 0 10px 0;
+        }
+
+        .swiss-meta-label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--foreground);
+            opacity: 0.7;
+            display: block;
+            margin-bottom: 24px;
+        }
+        
+        .swiss-body {
+            font-size: 0.95rem;
+            font-weight: 400;
+            line-height: 1.6;
+        }
+
+        .module-container {
+            border: 1px solid var(--accent-border);
+            padding: 32px;
+            position: relative;
+            background: transparent;
+            opacity: 0;
+            transform: translateY(15px);
+            filter: blur(6px);
+            max-width: 1000px;
+            margin: 40px auto 0;
+        }
+        
+        .nav-back {
+            display: inline-block;
+            margin-bottom: 20px;
+            text-decoration: none;
+            color: var(--foreground);
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+
+    <a href="index.html" class="nav-back">← RETURN TO SYSTEM HUB</a>
+
+    <div class="module-container" id="mod-partner">
+        <h2 class="swiss-header-main">THE PARTNER SYNC</h2>
+        <span class="swiss-meta-label">SUPPORT MODE OPERATIONAL BRIEFING MATRIX (TEXT: GEMMA)</span>
+        
+        <div id="partner-brief-content" style="display: flex; flex-direction: column; gap: 32px; margin-top: 24px;">
+            <span class="swiss-meta-label">SYNTHESIZING PATIENT LOGS WITH LOCAL GEMMA ENGINE...</span>
+        </div>
+    </div>
+
+    <script src="partner.js"></script>
+</body>
+</html>
